@@ -1,1 +1,66 @@
 /* css styles */
+
+/* Post listing improvements */
+.quarto-listing-default .listing-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  background-color: #ffffff;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.quarto-listing-default .listing-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: #c0c0c0;
+}
+
+.quarto-listing-default .listing-title {
+  color: #2c3e50;
+  font-weight: 500;
+  font-size: 1.25rem;
+  margin-bottom: 0.6rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.quarto-listing-default .listing-title a {
+  color: #2c3e50;
+  text-decoration: none;
+}
+
+.quarto-listing-default .listing-title a:hover {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.quarto-listing-default .listing-description {
+  color: #5a6c7d;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+.quarto-listing-default .listing-date {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+}
+
+.quarto-listing-default .listing-author {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+}
+
+.quarto-listing-default .listing-categories {
+  margin-top: 0.75rem;
+}
+
+.quarto-listing-default .listing-category {
+  background-color: #f0f4f8;
+  color: #5a6c7d;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  margin-right: 0.5rem;
+  display: inline-block;
+}

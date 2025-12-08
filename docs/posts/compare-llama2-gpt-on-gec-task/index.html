@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2024-02-06">
 <meta name="description" content="Evaluating Llama-2 and GPT models on the Grammatical Errors Correction Task">
 
-<title>Hung Hoang AI Blog - Llama-2 vs GPT models on GEC</title>
+<title>Peter Hoang Projects Blog - [Msc Project] Llama-2 vs GPT models on GEC</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -93,10 +93,10 @@ cookieconsent.run({
 
 
 <link rel="stylesheet" href="../../styles.css">
-<meta property="og:title" content="Hung Hoang AI Blog - Llama-2 vs GPT models on GEC">
+<meta property="og:title" content="Peter Hoang Projects Blog - [Msc Project] Llama-2 vs GPT models on GEC">
 <meta property="og:description" content="Evaluating Llama-2 and GPT models on the Grammatical Errors Correction Task">
 <meta property="og:image" content="https://peterhungh3.github.io/posts/compare-llama2-gpt-on-gec-task/gec_report_table6.png">
-<meta property="og:site-name" content="Hung Hoang AI Blog">
+<meta property="og:site-name" content="Peter Hoang Projects Blog">
 <meta property="og:image:height" content="296">
 <meta property="og:image:width" content="601">
 </head>
@@ -109,7 +109,7 @@ cookieconsent.run({
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container">
     <a class="navbar-brand" href="../../index.html">
-    <span class="navbar-title">Hung Hoang AI Blog</span>
+    <span class="navbar-title">Peter Hoang Projects Blog</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -118,6 +118,11 @@ cookieconsent.run({
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/peterhunghoang" rel="" target=""><i class="bi bi-linkedin" role="img">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
 </ul>
             <div class="quarto-navbar-tools">
 </div>
@@ -129,7 +134,7 @@ cookieconsent.run({
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Llama-2 vs GPT models on GEC</h1>
+      <h1 class="title">[Msc Project] Llama-2 vs GPT models on GEC</h1>
                   <div>
         <div class="description">
           Evaluating Llama-2 and GPT models on the Grammatical Errors Correction Task
@@ -176,7 +181,7 @@ cookieconsent.run({
 
 
 <p>For an ML course during my Msc study, I did a rather interesting project on evaluating Llama-2 models (7B, 13B and 70B versions) and GPT models (GPT3.5, GPT4 and GPT4-Preview) on the Grammatical Errors Correction (GEC) Task.</p>
-<p>You can read my project report in <a href="GEC_Project_Report.pdf" target="_blank">this pdf</a>. But below are a few key takeaways:</p>
+<p>Below are a few key takeaways:</p>
 <ol type="1">
 <li><p>Although we usually think of LLMs, esp.&nbsp;GPT3.5 onwards, as having mastered the art of writing, and therefore, can correct grammar / vocabulary mistakes with ease. There is no doubt about that, but to evaluate their accuracy using existing benchmarks turned out to be difficult. The main reason was that LLMs’ corrections are more unpredicatable, at least from the view of the Test set. This created a lot of false positives → adversely affected both precision and recall.</p></li>
 <li><p>I used the ERRANT toolkit and 400 sentences taken from the Dev set of the BEA 2019 Shared Task for evaluation. The results showed that they were “mediocre” GEC systems. This highlights the challenge of measuring accuracy of LLMs. Below is Table 6 from the report, indicating the highest F0.5 obtained.</p></li>
@@ -187,6 +192,9 @@ cookieconsent.run({
 </figure>
 </div>
 <p>Another big takeaway from this project for me was a better appreciation of the challenge in benchmarking LLMs. Compared to previous generations of “in-the-box” models, LLMs are much more challenging to measure.</p>
+<p>The full report is embedded below:</p>
+<iframe src="GEC_Project_Report.pdf" width="100%" height="800px" style="border: 1px solid #ccc;">
+</iframe>
 
 
 

@@ -4,10 +4,12 @@ project:
 
 website:
   site-url: "https://peterhungh3.github.io"
-  title: "Hung Hoang AI Blog"
+  title: "Peter Hoang Projects Blog"
   navbar:
     right:
       - icon: search
+      - icon: linkedin
+        href: https://linkedin.com/in/peterhunghoang
 
   cookie-consent: true
   google-analytics: "G-62ZMF18MSP"

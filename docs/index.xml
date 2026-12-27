@@ -1070,6 +1070,122 @@ Correct = 20/21 -&gt; Acc=0.95</p>
   <pubDate>Thu, 04 Jan 2024 05:00:00 GMT</pubDate>
 </item>
 <item>
+  <title>Lessons from the Text-to-Text Transformer (T5) ablation studies</title>
+  <dc:creator>Hung Hoang</dc:creator>
+  <link>https://peterhungh3.github.io/posts/t5-ablation-studies/index.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<p>Reading the <a href="https://arxiv.org/abs/1910.10683">T5 paper</a> was a pleasure for me and has helped me learn a great deal.</p>
+<p>The paper was written in a way that’s easy to understand and follow. It used a long-format style (44 pages) and this has allowed the authors to explain things in detail.</p>
+<p>And most importantly, its explicit focus was to do ablation studies to shed a clear light on what works and what doesn’t, pointing the way for future explorations.</p>
+<section id="a-quick-intro-to-t5" class="level2">
+<h2 class="anchored" data-anchor-id="a-quick-intro-to-t5">A quick intro to T5</h2>
+<ul>
+<li>The framing as text-to-text enables it to solve both generation and classification problems using an exact same encoder-decoder architecture, and without the need for using different “heads” for different problems (like what was used with BERT).&nbsp; This is a really cool and ambitious problem modelling. To instruct the model on what to perform, a prefix is added to the input to signal what’s expected in the output (Ex: “translate English to German: &lt;input&gt;”)</li>
+<li>In pretraining, the dropped-out tokens can be phrases (multiple continguous words); vs BERT: dropping out single words.</li>
+</ul>
+<p>Below is a non-exhaustive list of key ablation studies in the paper.</p>
+</section>
+<section id="ablation-studies-on-pretraining" class="level2">
+<h2 class="anchored" data-anchor-id="ablation-studies-on-pretraining">Ablation studies on pretraining</h2>
+<ul>
+<li>No-pretraining performs much worse than with pretraining: this confirms the value of transfer learning. There’s an exception: NMT En-Fr.</li>
+<li>Using a denoising objective (gaps filling) yields better results on downstream tasks than using a LM objective (next tokens prediction).</li>
+<li>&nbsp;In denoising objective, the various ways of implementing gap filling yield similar performance. But 2 denoising approaches perform worse than the rest: deshuffling (shuffle words in a sent and predict orig sent) and “drop tokens” (given a sent with a dropped token, predict the dropped tokens).
+<ul>
+<li>My guess is that these 2 formulations are just too confusing/hard for general training.</li>
+</ul></li>
+<li>Corruption rate (what % of words are hidden for gaps filling) and span length (max length of hidden phrases) don’t affect performance much as long as they’re within reasonable ranges (&lt;= 5 tokens for masked spans; corruption rate &lt;= 25%).</li>
+</ul>
+</section>
+<section id="ablation-studies-on-pretraining-data" class="level2">
+<h2 class="anchored" data-anchor-id="ablation-studies-on-pretraining-data">Ablation studies on pretraining data</h2>
+<ul>
+<li>Performance drops if pre-training datasets aren’t filtered properly.
+<ul>
+<li>For ex, a rule used by T5 was to use only text lines that end with a punctuation mark.</li>
+</ul></li>
+<li>Pre-training on in-domain data helps improve performance on downstream tasks.
+<ul>
+<li>Regarding this result, the authors noted “This is unsurprising but also unsatisfying if our goal is to pre-train a model that can rapidly adapt to language tasks from arbitrary domains”.</li>
+</ul></li>
+<li>Pretraining using too many epochs (repeatedly sees the same data) may degrade performance (in T5 paper, started to degrade at epoch 64th).</li>
+</ul>
+</section>
+<section id="ablation-studies-on-training-strategy" class="level2">
+<h2 class="anchored" data-anchor-id="ablation-studies-on-training-strategy">Ablation studies on training strategy</h2>
+<ul>
+<li>The paper mentioned 2 approaches to reducing the # of params to be updated during finetuning (FT):
+<ul>
+<li>“Adapter layers”: additional FF layers inserted and finetuned, while other params in the model fixed. This will significantly reduce the # of params to be updated during FT.</li>
+<li>“Gradual unfreezing”: initially all freezed (not updated) and then gradually unfreeze the layers, making more layers available for FT. This essentially still updates all params, but is a mechanism for increasing speed.</li>
+</ul></li>
+</ul>
+<p>The result showed the adapter layers performed much worse than standard FT, while gradual unfreezing slightly degrades performance (unsurprisingly!)</p>
+<section id="multi-task-training-and-pre-training" class="level3">
+<h3 class="anchored" data-anchor-id="multi-task-training-and-pre-training">Multi-task training and pre-training</h3>
+<ul>
+<li>Multi-task training: instead of pre-training then FT, in multi-task learning, all tasks are trained directly at once (as such, no pretraining, no FT step) by mixing the (self-supervised or supevised, see more below) training data for all tasks. The ablation study showed that multi-task learning approach underperformed the transfer learning approach.</li>
+<li>Multi-task pre-training + finetuning: Since multi-task training didn’t yield good results, the authors experimented with including a FT step after the multi-task training.<br>
+The multi-task training now becomes the pre-training step, with the following experimented variations for the pre-training step. To clarify, after doing one of the following variations as the pretraining, all tasks will be finetuned on their own dataset.
+<ol type="1">
+<li>Unsupervised dataset + supervised datasets for all tasks</li>
+<li>As above, but leaving out the supervised data set for each target task, to see if the general training can help the model adapts to an unseen task.</li>
+<li>Supervised multi-task datasets</li>
+</ol></li>
+</ul>
+<p>Setting #1 yields comparable performance to the standard transfer learning pipeline.&nbsp; This is very much unsurprising b/c in addition to the unsupervised dataset, it also includes the supervised datasets for pretraining. From the angle that it didn’t outperform standard pretraining seems to indicate that the multi-task paradigm doesn’t mesh well with transfer learning.</p>
+<p>Setting #2 degrades performance of #1 a little. The fact that the performance degraded just by leaving out the target supervised dataset in pretraining seems a little intuitive. But this result may not have any significant implication, since this target dataset will still be used in the FT step after this pretraining variation.</p>
+<p>Setting #3: when followed with FT yields results that are even worse than just the multi-task pretraining (with no FT). My takeaway from this is that FT doesn’t seem to go well with pretraining using supervised datasets.&nbsp; This is likely because these supervised datasets are not large enough to produce an effect as a “general learning”, which could be achieved using massive datasets with self-supervised general tasks.</p>
+</section>
+</section>
+<section id="ablation-studies-on-scaling" class="level2">
+<h2 class="anchored" data-anchor-id="ablation-studies-on-scaling">Ablation studies on scaling</h2>
+<ul>
+<li>Increasing the batch size vs increasing number of training steps: can be complementary approaches to train the model further (but with different memory and time requirements).
+<ul>
+<li>Do both at the same time also worked.</li>
+</ul></li>
+<li>4x model ~= 2x model + 2x training time: this possibly suggests that more training time can compensate for a smaller model. (But this probably only holds true when both the pretraining &amp; FT datasets are really big).</li>
+<li>Ensembling: is another orthogonal way to push the result a little further.
+<ul>
+<li>Similarly pretrained but separately FT models are cheaper than completely training different models,&nbsp; but they also constitute good ensembles.</li>
+</ul></li>
+</ul>
+</section>
+<section id="final-points" class="level2">
+<h2 class="anchored" data-anchor-id="final-points">Final points</h2>
+<p>In the “Reflection” section, the T5 authors provide very good points for further consideration. Among them, below are the points that I found most interesting:</p>
+<ul>
+<li>In ablation studies on model architecture (not covered above), the authors noticed that sharing params between encoder and decoder degraded performance just a little. As such, that seems to be a good way to halve the # of parameters w/o sacrificing a lot of performance.
+<ul>
+<li>This result is really intriguing, b/c the encoder and decoder appear to be doing different things. So why didn’t tying their params affect its performance?</li>
+</ul></li>
+<li>In the bullet point “More efficient knowledge extraction”: my takeaway from this is that the authors seem to signal that we’ve reached the limit of pretraining with text-denoising method (i..e, masked tokens prediction).
+<ul>
+<li>This point probably means we’d see novel methods coming :D</li>
+</ul></li>
+<li>In most (if not all) ablation studies in the paper, pretraining on English texts didn’t achieve SOTA with translation tasks.
+<ul>
+<li>This seems to be a (special) case where transfer learning doesn’t shine: when abundant labelled data are available.</li>
+</ul></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>llms</category>
+  <category>transformer</category>
+  <category>T5</category>
+  <category>pretraining</category>
+  <guid>https://peterhungh3.github.io/posts/t5-ablation-studies/index.html</guid>
+  <pubDate>Tue, 29 Mar 2022 04:00:00 GMT</pubDate>
+</item>
+<item>
   <title>A few notes on Items Response Theory (IRT) and Computerized adaptive testing</title>
   <dc:creator>Hung Hoang</dc:creator>
   <link>https://peterhungh3.github.io/posts/item-response-theory-adaptive-testing/index.html</link>

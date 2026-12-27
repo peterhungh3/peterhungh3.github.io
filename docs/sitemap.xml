@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://peterhungh3.github.io/index.html</loc>
-    <lastmod>2026-12-27T12:45:51.628Z</lastmod>
+    <lastmod>2026-12-27T12:49:25.339Z</lastmod>
   </url>
   <url>
     <loc>https://peterhungh3.github.io/posts/llm-kv-cache-quantization/index.html</loc>
@@ -31,5 +31,9 @@
   <url>
     <loc>https://peterhungh3.github.io/posts/thoughts-prediction-scikitlearn/index.html</loc>
     <lastmod>2026-12-27T12:45:55.394Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peterhungh3.github.io/posts/t5-ablation-studies/index.html</loc>
+    <lastmod>2026-12-27T12:49:23.317Z</lastmod>
   </url>
 </urlset>

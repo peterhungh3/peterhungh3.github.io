@@ -4,7 +4,7 @@ project:
 
 website:
   site-url: "https://peterhungh3.github.io"
-  title: "Peter Hoang Projects Blog"
+  title: "Peter Hoang Tech Blog"
   navbar:
     right:
       - icon: search

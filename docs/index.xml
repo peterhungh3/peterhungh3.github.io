@@ -5,7 +5,7 @@
       xmlns:dc="http://purl.org/dc/elements/1.1/" 
       version="2.0">
 <channel>
-<title>Peter Hoang Projects Blog</title>
+<title>Peter Hoang Tech Blog</title>
 <link>https://peterhungh3.github.io/index.html</link>
 <atom:link href="https://peterhungh3.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>

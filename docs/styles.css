@@ -1,5 +1,11 @@
 /* css styles */
 
+:root {
+  /* Post titles, in the list and at the top of each post */
+  --post-title-color: #0b72c4;
+  --post-title-hover-color: #084f88;
+}
+
 /* Post listing improvements */
 .quarto-listing-default .listing-item {
   border: 1px solid #e0e0e0;
@@ -16,7 +22,8 @@
 }
 
 .quarto-listing-default .listing-title {
-  color: #2c3e50;
+  color: var(--post-title-color);
+  opacity: 1;
   font-weight: 500;
   font-size: 1.25rem;
   margin-bottom: 0.6rem;
@@ -24,14 +31,9 @@
   letter-spacing: -0.01em;
 }
 
-.quarto-listing-default .listing-title a {
-  color: #2c3e50;
-  text-decoration: none;
-}
-
-.quarto-listing-default .listing-title a:hover {
-  color: #3498db;
-  text-decoration: none;
+.quarto-listing-default a:hover .listing-title {
+  color: var(--post-title-hover-color);
+  text-decoration: underline;
 }
 
 .quarto-listing-default .listing-description {
@@ -81,5 +83,6 @@ body {
 }
 
 .quarto-title-banner .quarto-title .title {
-  color: #1a1a1a;
+  color: var(--post-title-color);
+  opacity: 1;
 }

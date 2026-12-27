@@ -1069,5 +1069,99 @@ Correct = 20/21 -&gt; Acc=0.95</p>
   <guid>https://peterhungh3.github.io/posts/llm-kv-cache-quantization/index.html</guid>
   <pubDate>Thu, 04 Jan 2024 05:00:00 GMT</pubDate>
 </item>
+<item>
+  <title>A few notes on Items Response Theory (IRT) and Computerized adaptive testing</title>
+  <dc:creator>Hung Hoang</dc:creator>
+  <link>https://peterhungh3.github.io/posts/item-response-theory-adaptive-testing/index.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<p>Recently, I was thinking about how to improve the accuracy of assessment tests for ESL learners and so I googled and found <a href="https://en.wikipedia.org/wiki/Computerized_adaptive_testing">Computerized Adaptive Testing (CAT)</a>.</p>
+<p>During the process, I accidentally discovered an interesting theory behind it. It’s called <a href="https://en.wikipedia.org/wiki/Item_response_theory">Items Response Theory or IRT</a> for short.</p>
+<p>So I’ve spent some time reading up about it and in the process, picked up a few very useful bits about statistical hypothesis testing, which I’m very glad to have learned.</p>
+<p>Below, I share the most important ideas about IRT that I’ve learned.</p>
+<section id="before-irt-the-classical-approach" class="level2">
+<h2 class="anchored" data-anchor-id="before-irt-the-classical-approach">Before IRT: The Classical approach</h2>
+<p>We’ve all taken tests whose scores are something like 7/10: getting 7 correct answers over a total of 10 questions in the test.</p>
+<p>Of course, no student will be tested only once because a one-time testing over just 10 questions is simply unreliable. And that’s why in a semester, normally a student will get a string of scores, at the very least the mid-term &amp; final-term scores + some project scores.</p>
+<p>Combining these info will make the final score of a student more reliable, b/c it reduces the errors inherent in every test. A 9/10 student may very well score just 7/10 on some day and if we’re going to test only once, the result isn’t going to be consistent.</p>
+<p>Before the advent of IRT, the <a href="https://en.wikipedia.org/wiki/Classical_test_theory">Classical test theory approach</a> focuses on dealing with the issue of reliability that we’ve mentioned above.</p>
+<p>And it does so via measuring “internal consistency” between items (questions) in a test, often via a metric called <a href="https://en.wikipedia.org/wiki/Cronbach%27s_alpha">Cronbach’s alpha</a>, which, in essence, is based on measuring the co-variance between items in a test.</p>
+<p>Once the reliability for each test is available, a <a href="https://en.wikipedia.org/wiki/Standard_error">standard error</a> (SD) of measurement is calculated <a href="https://hosted.jalt.org/test/PDF/Brown4.pdf">based on the Cronbach reliability</a> for each test. The SD tells us the confidence interval for the score of each student. That is, if I got 5/10 and the SEM of the test is 1, my actual score range is 5 +- 1 (from 4 to 6).</p>
+<p>If 5 is the determination score of pass/fail, concluding that I passed the test is a mistake, because for the 68% confidence interval (the interval within 1 SD for normal distributions), my scores can be in the range [4, 6], which means I can pass or fail the test. In this case, more tests will need to be done to reliably conclude if I should pass or fail the course.</p>
+<p>In everyday scenarios, the scores we get in class and school are reliable or not depends on whether the test has a high reliability or not. And this has remained a serious challenge in the traditional testing approach.</p>
+<p>In high-stakes testing, such as college entrance exams, careful calibrations of questions are usually done beforehand to make sure the results have statistical significance, reducing the “luck” factor. We certainly don’t want the test day to have any resemblance of a lottery day.</p>
+</section>
+<section id="items-response-theory" class="level2">
+<h2 class="anchored" data-anchor-id="items-response-theory">Items response theory</h2>
+<p>The main challenge of the classical approach is that it models ability via the percentage of correct answers for the test, but it doesn’t have any concrete mathematical model to express the relationship between ability and questions’ difficulty.</p>
+<p>And that’s where IRT fits into the picture: it provides a framework to model:</p>
+<ul>
+<li>The difficulty of each item</li>
+<li>How likely a test taker answers an item correctly given their ability</li>
+<li>A way to measure the measurement error</li>
+</ul>
+<p>As can be guessed from its name, Items response theory is characterized by:</p>
+<ul>
+<li>Item response function: modelling the probability of answering an item correctly. This is where the core model resides.</li>
+<li>Item information function: how much information is obtained by giving some item to a test taker. It’s calculated based on the item response probability obtained above.</li>
+</ul>
+<p>At any given time during the test, instead of using the function for each item, we’d have an equivalent function to represent the current state of the test:</p>
+<ul>
+<li>Test response function: sum of response functions of all items tested so far.</li>
+<li>Test information function: sum of information functions of all items tested so far.</li>
+<li>SEM: the model provides a way to calculate this at any point in the test.</li>
+</ul>
+<p>The item response function, which measures the probability of answering an item correctly, has 3 versions:</p>
+<ul>
+<li>The 1PL (1 param logistic) model: the probability depends on the item difficulty (<em>b</em>) &amp; test taker’s ability (<em>theta</em>)</li>
+<li>The 2PL model: adds an additional parameter: the item discrimination (<em>a</em>). Two items can have the same difficulty (<em>b</em>), but different discrimination levels.</li>
+<li>The 3PL model: adds a guessing parameter (<em>c</em>) to model the guessing behavior of test takers.</li>
+</ul>
+<p>To understand these 3 models as well as the response and information functions in more detail, this is the free short book where I’ve learned the aboves: <a href="https://www.stat.cmu.edu/~brian/PIER-methods/For%202013-02-28/Readings/Interactive%20pdf%20on%20Item%20Response%20Theory.pdf">Visual IRT</a>.</p>
+</section>
+<section id="computerized-adaptive-testing-cat" class="level2">
+<h2 class="anchored" data-anchor-id="computerized-adaptive-testing-cat">Computerized Adaptive testing (CAT)</h2>
+<p>Having understood the basics of how IRT works, now we’re ready to get to the process of how adaptive testing works.</p>
+<p>The general structure of a CAT process will look like this:</p>
+<ul>
+<li>Start with a best guess about the test taker’s ability, given all information sources available before the test. If none available, just select the mean value.
+<ul>
+<li>Call this guessed ability <em>theta</em>.</li>
+</ul></li>
+<li>Repeat:
+<ul>
+<li>Given the estimated ability <em>theta</em>, select the question that yields the highest value for the Item information function.</li>
+<li>Deliver the question to the test taker and get back the answer (and other info if needed).</li>
+<li>Given the test taker’s answer to the current question, as well as answers to all previous questions, using Maximum likelihood estimate to predict the updated ability <em>theta</em>.</li>
+<li>Calculate SEM at this point of the test.</li>
+<li>Based on the current <em>theta</em> and SEM, if the stop criteria are satisfied, we can stop.
+<ul>
+<li>Alternatively, the stop criteria can be time-based or maximum number of questions tested, or any other criteria that make sense given the testing goal.</li>
+</ul></li>
+</ul></li>
+</ul>
+<p>For a concrete example of IRT-based CAT, <a href="https://iacat.org/introduction-to-cat/">here’s an example by IACAT</a>.</p>
+<p>As we can see above, the process is pretty straightforward because all the work has already been done before the testing takes place: parameters estimation of the questions, statistics software, etc.</p>
+<p>As such, the key challenge of organizing a CAT is in the preparation part, and specifically:</p>
+<ul>
+<li>The preparation of a battery of questions that can cover the entire target range of abilities.</li>
+<li>Parameters estimation for each question: difficulty, discrimination and guessing.</li>
+</ul>
+<p>Parameters estimation is discussed in more length in the <a href="https://www.stat.cmu.edu/~brian/PIER-methods/For%202013-02-28/Readings/Interactive%20pdf%20on%20Item%20Response%20Theory.pdf">Visual IRT book</a>, Chapter 8 &amp; 9.</p>
+<p>As an observation, this explains why in some tests, such as TOEFL iBT, SAT or GRE, there may be an unscored portion: my guess is that this is where the parameters of new test questions are estimated.</p>
+<p>This is indeed a clever way to get around the challenges of parameters estimation.&nbsp; The actual ability of the test taker is determined via the scored questions whose params have already been reliably determined. This ability, combined with their responses to the new questions are all that’s needed to carry out parameters estimation for the new questions.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>item response theory</category>
+  <category>adaptive testing</category>
+  <guid>https://peterhungh3.github.io/posts/item-response-theory-adaptive-testing/index.html</guid>
+  <pubDate>Mon, 19 Jul 2021 04:00:00 GMT</pubDate>
+</item>
 </channel>
 </rss>

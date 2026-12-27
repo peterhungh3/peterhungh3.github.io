@@ -453,8 +453,439 @@ font-style: inherit;">print</span>(accented_words)</span>
 background-color: null;
 font-style: inherit;"># Output: ['Nhìn', 'những', 'mùa', 'thu', 'đi,', 'em', 'nghe', 'sâu', 'lên', 'trong', 'nắng.']</span></span></code></pre></div>
 <p>For more details and information, refer to <a href="https://huggingface.co/peterhung/vietnamese-accent-marker-xlm-roberta" target="_blank">this Model page</a>.</p>
+<section id="how-the-model-was-built" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-model-was-built">How the model was built</h2>
+<p>In this post, I summarize how I made use of <a href="https://huggingface.co/transformers/">Huggingface’s transformer library</a> to re-solve an NLP problem related to the <a href="https://yourvietnamese.com/learn-vietnamese/vietnamese-language-introduction/">Vietnamese language</a>.</p>
+<section id="the-problem" class="level3">
+<h3 class="anchored" data-anchor-id="the-problem">The problem</h3>
+<p>After learning about Hidden Markov models about 10+ years ago, I decided to apply it to building a small, but practical, toy that can auto insert accent marks for Vietnamese language.</p>
+<p>In a nutshell, Vietnamese has some letters that have additional marks put on them. For ex, in addition to the letter ‘a’, the Vi alphabet also contains these “marked versions”: ă, â.</p>
+<p>And for each of these 3&nbsp; versions (a, ă, â), we can then put the 5 tones on them. An example for ‘ă’ will be:&nbsp; ắ (acute),&nbsp; ằ (grave), ẳ (hook), ẵ (tilde), ặ (dot).</p>
+<p>(More info about Vietnamese alphabet can be found <a href="https://yourvietnamese.com/learn-vietnamese/vietnamese-alphabet-writing/">here</a>. Also, if you know about French, this phenomenon is similar, just that in Vietnamese the accents are used more frequently)</p>
+<p>As an example, from the original letter “a”, we’d have a total of 3 (“marked versions”) x 6 (5 tones + no-tone) = 18 accented forms.</p>
+<p>(For our usage, inserting “accent marks” refer to both the process of producing the marked versions and putting tones to produce the final correct Vietnamese words.)</p>
+<p>The problem can now be stated as: given a Vietnamese sentence / paragraph that has been stripped away the accent marks, recover the original sentence.</p>
+<p>This is a practical problem as some people (and Vietnamese learners) want to type the non-accent version and have the software auto-insert the accent marks for them, as typing w/o accents is faster, and esp.&nbsp;helpful if the Vietnamese typing software (for typing the accented versions) hasn’t been installed on the computer.</p>
+</section>
+<section id="the-original-hmm-solution" class="level3">
+<h3 class="anchored" data-anchor-id="the-original-hmm-solution">The original HMM solution</h3>
+<p>The original solution, which has been running on <a href="https://vietnameseaccent.com/">VietnameseAccent.com</a>, is modeled as finding the hidden labels of the no-accent words, assuming the Markov property (= using bigrams).</p>
+<p>The <a href="https://en.wikipedia.org/wiki/Viterbi_algorithm">Viterbi algorithm</a> is then used to find the optimal paths among all possible ones.</p>
+<p>When this was developed, I didn’t formally pin its accuracy down to a number, although I did find it “quite accurate” through manual testing.</p>
+<p>But to help compare this version with the Transformer version I plan to build, this time I decided to evaluate its accuracy using a test set of about 15k sentences.</p>
+<p>First, the accuracy of accents inserting is calculated for each sentence, and then mean and median are taken over these accuracies. For each sentence, accuracy is calculated as the percentage of words that are accented correctly, where words are split using spaces and removing puncs</p>
+<p>For all of the experiments below, this is the way I’d refer to accuracies.</p>
+<p>The current HMM’s accuracy is pretty good: with mean = 0.91, median = 0.94</p>
+</section>
+<section id="the-2021-transformer-version" class="level3">
+<h3 class="anchored" data-anchor-id="the-2021-transformer-version">The 2021 Transformer version</h3>
+<p>This problem of auto-inserting accent marks fits nicely into a token classification problem (similar to, for example, the classical problems of POS tagging and sentiment analysis in English).</p>
+<p>In particular, each no-accent word is a “token” and all the possible accented versions of this word can be seen as its “labels”. The task is to select the correct label of this word in a given sentence context.</p>
+<p>Using Huggingface’s Transformer lib, we can then make use of a BERT-like pretrained model on Vietnamese language and fine-tune it for our purpose.</p>
+<p>The fine-tuning process is the standard one provided by the library so we’d mention it later.</p>
+<p>For now, let’s go through the training results b/c this is where many interesting things were learned.</p>
+<p><strong>Fine-tuning Round 1</strong></p>
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Training size</th>
+<th style="text-align: center;">Validation</th>
+<th style="text-align: center;">Test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">~15k sents</td>
+<td style="text-align: center;">~ 15k sents</td>
+<td style="text-align: center;">~ 15k sents</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>(The available training data were much larger, but at that point I wasn’t aware that <a href="https://colab.research.google.com/">Google Colab</a> supports a High-ram version, so 15k sents were all that it could take before it came crashing.)</p>
+<p>Let’s keep the default values for all parameters and start training. After 20 mins of training, below are the results produced by <a href="https://huggingface.co/metrics/seqeval">Seqeval</a>.</p>
+<div class="table-responsive">
+<table class="table">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 17%">
+<col style="width: 20%">
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Epoch</th>
+<th style="text-align: center;">Training Loss</th>
+<th style="text-align: center;">Validation Loss</th>
+<th style="text-align: center;">Precision</th>
+<th style="text-align: center;">Recall</th>
+<th style="text-align: center;">F1</th>
+<th style="text-align: center;">Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2.134300</td>
+<td style="text-align: center;">0.735763</td>
+<td style="text-align: center;">0.697687</td>
+<td style="text-align: center;">0.701565</td>
+<td style="text-align: center;">0.699621</td>
+<td style="text-align: center;">0.773819</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0.717500</td>
+<td style="text-align: center;">0.580149</td>
+<td style="text-align: center;">0.759825</td>
+<td style="text-align: center;">0.763575</td>
+<td style="text-align: center;">0.761695</td>
+<td style="text-align: center;">0.821985</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0.568200</td>
+<td style="text-align: center;">0.528949</td>
+<td style="text-align: center;">0.782944</td>
+<td style="text-align: center;">0.786753</td>
+<td style="text-align: center;">0.784844</td>
+<td style="text-align: center;"><strong>0.840678</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>And here’s the result on the test data set:</p>
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">overall_precision</th>
+<th style="text-align: center;">overall_recall</th>
+<th style="text-align: center;">overall_f1</th>
+<th style="text-align: center;">overall_accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0.784707</td>
+<td style="text-align: center;">0.788418</td>
+<td style="text-align: center;">0.786558</td>
+<td style="text-align: center;"><strong>0.842166</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The performance on test set was on par with the validation result so everything seems all right.</p>
+<p>The only thing that wasn’t right is that this accuracy is still a lot lower than the HMM version (91% average accuracy)! I then proceeded to evaluate this model using the same way I evaluated the original model.</p>
+<p>When measured using the same method as for the original version, this is the result: mean = 0.78, median = 0.8</p>
+<p>Oops. So it’s not 84%, but only 80%. (A question for readers: Why this (small) difference?)</p>
+<p><strong>Fine-tuning Round 2</strong></p>
+<p>In Colab high-ram mode, I could manage to get the training data up to 16x the previous round: so it’s now about 240K training sentences. The validation &amp; test data sets remained the same.</p>
+<p>The training time now took about 4h (instead of 20 mins for the prev round).</p>
+<p>Below are the results on the validation and test sets:</p>
+<div class="table-responsive">
+<table class="table">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 18%">
+<col style="width: 21%">
+<col style="width: 13%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Epoch</th>
+<th style="text-align: center;">Training Loss</th>
+<th style="text-align: center;">Validation Loss</th>
+<th style="text-align: center;">Precision</th>
+<th style="text-align: center;">Recall</th>
+<th style="text-align: center;">F1</th>
+<th style="text-align: center;">Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0.098000</td>
+<td style="text-align: center;">0.163699</td>
+<td style="text-align: center;">0.942804</td>
+<td style="text-align: center;">0.944179</td>
+<td style="text-align: center;">0.943491</td>
+<td style="text-align: center;">0.958879</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0.104000</td>
+<td style="text-align: center;">0.117573</td>
+<td style="text-align: center;">0.955958</td>
+<td style="text-align: center;">0.956947</td>
+<td style="text-align: center;">0.956452</td>
+<td style="text-align: center;">0.968497</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0.071500</td>
+<td style="text-align: center;">0.109042</td>
+<td style="text-align: center;">0.961098</td>
+<td style="text-align: center;">0.962062</td>
+<td style="text-align: center;">0.961580</td>
+<td style="text-align: center;">0.972209</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>And here’s the result on the test data set:</p>
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">overall_precision</th>
+<th style="text-align: center;">overall_recall</th>
+<th style="text-align: center;">overall_f1</th>
+<th style="text-align: center;">overall_accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0.961755</td>
+<td style="text-align: center;">0.962589</td>
+<td style="text-align: center;">0.962172</td>
+<td style="text-align: center;"><strong>0.972720</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Wow, wow that’s a 10% increased in accuracy from the previous round: from 84.2% to now 97.2%, beating the HMM model’s avg accuracy of 91%!</p>
+<p>This result was rather unbelievable, given the rather small training data set, so I went ahead to confirm its performance using the same metric for HMM. And now I believe it: mean = 0.95, <strong>median = 1.0</strong></p>
+<p>Unbelievably, its median accuracy is 100% (vs HMM 94%) and the avg is 95% (vs HMM 91%)</p>
+<p>This result has once again confirmed the superior power of deep learning models over traditional statistical methods, if sufficient training data are available. In theory, it’s not too hard to try to persuade oneself of this, but some concrete practical results are necessary to confirm it.</p>
+<p>One last question that I wanted to ask was: can it do even better? What will happen if we keep training these models with more and more data?</p>
+<p><strong>Pushing more data</strong></p>
+<p>Below are 2 more training rounds with more data. Evaluated using the same method as for HMM:</p>
+<div class="table-responsive">
+<table class="table">
+<colgroup>
+<col style="width: 37%">
+<col style="width: 30%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Training data size</th>
+<th style="text-align: center;">Mean Accuracy (test set)</th>
+<th style="text-align: center;">Median accuracy (test set)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">240K sentences (Round 2 above)</td>
+<td style="text-align: center;">0.95</td>
+<td style="text-align: center;">1.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">960K sents</td>
+<td style="text-align: center;">0.97</td>
+<td style="text-align: center;">1.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1200K sents</td>
+<td style="text-align: center;">0.97</td>
+<td style="text-align: center;">1.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The performance did increase with more training data, but only marginally and 97% is about the best that it could get with more data.</p>
+<p>Better results may still be possible, but probably not with just adding more data.</p>
+<p>See a new error analysis section below where the 3% error rate is discussed.</p>
+</section>
+<section id="vs-hmm" class="level3">
+<h3 class="anchored" data-anchor-id="vs-hmm">Some comparisons: HMM vs Transformer</h3>
+<p><strong>Training data size</strong></p>
+<p>As mentioned in a table above, the smallest training data set that produced the model with 97% accuracy had about 1 mil sentences. On average, there’s 10 words per sent, so in total the training set has 10M tokens.</p>
+<p>When I reviewed the data set that was used to produce bigram stats for the HMM model, it had ~ 13M tokens.</p>
+<p>It’s interesting to see that in this case, the transformer model could out-perform the HMM model on the same training data set size. [1]</p>
+<p><strong>Performance over long texts</strong></p>
+<p>To see if these models extend well to longer texts (texts with &gt;= 200 tokens), I’ve reevaluated them over a test set of the same size, but with longer texts.</p>
+<p>Over the longer text, the Transformer model is surprisingly resilient, with its performance drops only slightly:</p>
+<div class="table-responsive">
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 23%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Test data desc</th>
+<th style="text-align: center;">Transformer’s Mean accuracy</th>
+<th style="text-align: center;">Transformer’s Median accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Random lengths (with the avg being 10 word tokens per text)</td>
+<td style="text-align: center;">0.97</td>
+<td style="text-align: center;">1.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Long texts (&gt;= 200 word tokens per text)</td>
+<td style="text-align: center;">0.93</td>
+<td style="text-align: center;">0.94</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In contrast, the HMM model suffered quite heavily, having its performance dropped to below 30%.</p>
+<p>After some digging, the cause was found to be due to missing bigram statistics when run over bigrams the model has never seen before. Longer (and esp.&nbsp;mixed-language) texts exacerbated this problem.</p>
+<p>Longer sequences are challenging for HMM decoding, even when smoothing has been applied. But this doesn’t seem to be of any significant challenge to transformer-based models.</p>
+<p><strong>Inference speed</strong></p>
+<p>This is where the HMM model shines: from my experiments, its inference speed is 10 - 30 times faster than the transformer model.</p>
+<p>On a text with ~10 word tokens, the HMM model needs only 0.01s to produce a result, compared to 0.1s - 0.3s of the transfomer model.</p>
+<p>The slower speed of neural network models in general is quite understandable, simply due to its massive amount of nodes.</p>
+</section>
+<section id="error-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="error-analysis">Error analysis of the finetuned model</h3>
+<p>The best model above has a mean accuracy of 0.97 and a median accuracy of 1.</p>
+<p>The following histogram provides the big picture (100 bins, each corresponding to 1%)</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://peterhungh3.github.io/posts/vietnamese-accent-finetuned-roberta/Histogram_test_cases.png" class="img-fluid figure-img"></p>
+<figcaption class="figure-caption">Histogram of the model’s accuracy per sentence</figcaption>
+</figure>
+</div>
+<section id="errors-causes" class="level4">
+<h4 class="anchored" data-anchor-id="errors-causes">Errors causes</h4>
+<p>Over 157191 tokens of the 14825 sentences in the test data, 4381 tokens was assigned a wrong label by the system. This makes a ~3% error rate.</p>
+<p>There are 2 classes of errors. The first kind happened due to an issue in the training data for words starting with “đ”, such as “điều”, “đã”, etc. This class of error contributes 1/3 of all error cases.</p>
+<p>More specifically, I’ve employed some linguistic rules to reduce the size of the labels set, currently ~ 500+ labels, and those rules mishandled a subset of words starting with “đ”, causing these words to be wrongly assigned the “no change” tag in the training data. As the training data for these cases were erroneous, the inference was therefore wrong as well. The total number of such cases is estimated at 1550, constituting 35% of all error cases. If these cases are handled properly, we can expect a better accuracy for words starting with “đ”.</p>
+<p>The other cases where the system couldn’t handle well (the remaining 2% error rate) fall into 3 main categories:</p>
+<ol type="1">
+<li>Abbreviations
+<ul>
+<li>Exs: ‘đh-cđ’, ‘đhđcđ’, ‘hđnd’, ‘gd&amp;đt’, ‘đkvđ’, ‘lđlđvn’, etc.</li>
+</ul></li>
+<li>Tokenization issues:
+<ul>
+<li>Exs: ‘đồng/lượng’, ‘đồng/lít’, etc.</li>
+</ul></li>
+<li>Cases that are ambiguous, hard even for humans. This category accounts for the majority of the remaining error cases (after excluding the bug-related case above).</li>
+</ol>
+<p>Fix the issue with “đ” and handling the other error cases are left for future work.</p>
+</section>
+<section id="a-few-concrete-example-outputs" class="level4">
+<h4 class="anchored" data-anchor-id="a-few-concrete-example-outputs">A few concrete example outputs</h4>
+<p>1st line: Input to system (no accent)<br>
+2nd line: gold data<br>
+subsequent lines: words that are wrongly accented by the program</p>
+<p><strong>Accuracy &lt; 0.7</strong></p>
+<p>Kinh ap trong biet do duong huyet.<br>
+Kính áp tròng biết đo đường huyết.<br>
+Wrong: trong vs tròng (correct)<br>
+Wrong: biệt vs biết (correct)<br>
+Wrong: do vs đo (correct) &lt;- issue with “đ”<br>
+Correct = 4/7 -&gt; Acc=0.57</p>
+<p>Bat giam ba ‘trum’ de.<br>
+Bắt giam ba ‘trùm’ đề.<br>
+Wrong: bà vs ba (correct)<br>
+Wrong: dê vs đề (correct)<br>
+Correct = 3/5 -&gt; Acc=0.6</p>
+<p>Ke chuyen cuop… banh sung bo.<br>
+Kẻ chuyên cướp… bánh sừng bò.<br>
+Wrong: kể vs Kẻ (correct)<br>
+Wrong: súng vs sừng (correct)<br>
+Correct = 4/6 -&gt; Acc=0.67</p>
+<p><strong>0.7 &lt;= accuracy &lt; 0.8</strong></p>
+<p>‘Ky su Syria cua VTV24 nen phat vao dip… 21.6’.<br>
+‘Ký sự Syria của VTV24 nên phát vào dịp… 21.6’.<br>
+Wrong: kỹ vs Ký (correct)<br>
+Wrong: sư vs sự (correct)<br>
+Wrong: phạt vs phát (correct)<br>
+Correct = 7/10 -&gt; Acc=0.7</p>
+<p>Tien ve Sai Gon trong ngay 30/4.<br>
+Tiến về Sài Gòn trong ngày 30/4.<br>
+Wrong: tiền vs Tiến (correct)<br>
+Wrong: vệ vs về (correct)<br>
+Correct = 5/7 -&gt; Acc=0.71</p>
+<p>Cach xu ly bi mat bo hop dong bao hiem nhan tho.<br>
+Cách xử lý bị mất bộ hợp đồng bảo hiểm nhân thọ.<br>
+Wrong: bí vs bị (correct)<br>
+Wrong: mật vs mất (correct)<br>
+Wrong: bỏ vs bộ (correct)<br>
+Correct = 9/12 -&gt; Acc=0.75</p>
+<p>Nam kim cham mang nhan Viet co thuc ‘Viet’?.<br>
+Nấm kim châm mang nhãn Việt có thực ‘Việt’?.<br>
+Wrong: nam vs Nấm (correct)<br>
+Wrong: nhân vs nhãn (correct)<br>
+Correct = 7/9 -&gt; Acc=0.78</p>
+<p><strong>0.8 &lt;= accuracy &lt; 0.9</strong></p>
+<p>Chieu tang trong ga lon kinh dien cua tieu thuong.<br>
+Chiêu tăng trọng gà lợn kinh điển của tiểu thương.<br>
+Wrong: trong vs trọng (correct)<br>
+Wrong: lớn vs lợn (correct)<br>
+Correct = 8/10 -&gt; Acc=0.8</p>
+<p>An tuong nhung kiet tac nghe thuat khac da co dai.<br>
+Ấn tượng những kiệt tác nghệ thuật khắc đá cổ đại.<br>
+Wrong: khác vs khắc (correct)<br>
+Wrong: da vs đá (correct)<br>
+Correct = 9/11 -&gt; Acc=0.82</p>
+<p>Tuong lai quan he Viet-My: Hay nhin vao 20 nam toi va xa hon nua.<br>
+Tương lai quan hệ Việt-Mỹ: Hãy nhìn vào 20 năm tới và xa hơn nữa.<br>
+Wrong: viet-my vs Việt-Mỹ (correct)<br>
+Wrong: tối vs tới (correct)<br>
+Correct = 13/15 -&gt; Acc=0.87</p>
+<p><strong>0.9 &lt;= accuracy &lt; 1</strong></p>
+<p>Dong phi bao tri duong bo: Anh ngay that chiu thiet.<br>
+Đóng phí bảo trì đường bộ: Anh ngay thật chịu thiệt.<br>
+Wrong: ngày vs ngay (correct)<br>
+Correct = 10/11 -&gt; Acc=0.91</p>
+<p>Bat 14 doi tuong dang sat phat tai song tai xiu.<br>
+Bắt 14 đối tượng đang sát phạt tại sòng tài xỉu.<br>
+Wrong: sông vs sòng (correct)<br>
+Correct = 10/11 -&gt; Acc=0.91</p>
+<p>Nu Than Tam Quoc - San pham da nen co phong cach hap dan.<br>
+Nữ Thần Tam Quốc - Sản phẩm đa nền có phong cách hấp dẫn.<br>
+Wrong: nên vs nền (correct)<br>
+Correct = 12/13 -&gt; Acc=0.92</p>
+<p>Nguoi trung tuyen Tong cuc truong:“Toi dam lam, dam chiu trach nhiem”.<br>
+Người trúng tuyển Tổng cục trưởng:“Tôi dám làm, dám chịu trách nhiệm”.<br>
+Wrong: truong:“toi vs trưởng:”Tôi (correct) &lt;- Tokenization issue<br>
+Correct = 11/12 -&gt; Acc=0.92</p>
+<p>Con nguoi lai tau tu nan: Som mai di hoc, ai se hon con?.<br>
+Con người lái tàu tử nạn: Sớm mai đi học, ai sẽ hôn con?.<br>
+Wrong: hơn vs hôn (correct)<br>
+Correct = 13/14 -&gt; Acc=0.93</p>
+<p>Diem thi DH: Phong chay chua chay, Da Lat, GTVT Ha Noi, SPKT TP.HCM, Tien Giang….<br>
+Điểm thi ĐH: Phòng cháy chữa cháy, Đà Lạt, GTVT Hà Nội, SPKT TP.HCM, Tiền Giang….<br>
+Wrong: da vs Đà (correct)<br>
+Correct = 15/16 -&gt; Acc=0.94</p>
+<p>Ke hoach trien khai chuong trinh:“Han che su dung tui nylon vi moi truong” tren dia ban Thanh pho nam 2011.<br>
+Kế hoạch triển khai chương trình:“Hạn chế sử dụng túi nylon vì môi trường” trên địa bàn Thành phố năm 2011.<br>
+Wrong: trinh:“han vs trình:”Hạn (correct) &lt;- Tokenization issue<br>
+Correct = 20/21 -&gt; Acc=0.95</p>
+</section>
+</section>
+<section id="acknowledgements" class="level3">
+<h3 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h3>
+<p>I first learned about <a href="https://huggingface.co/transformers/">Huggingface’s transformer library</a> via a recommendation by <a href="https://duyvuleo.github.io/">Cong Duy Vu Hoang</a>.</p>
+<p>After playing around with the lib, I was looking for an application that I can experiment with the model fine-tuning process and have a first-hand experience of the power of transformer-based models (Seeing is believing).</p>
+<p>The GPUs part was solved by <a href="https://colab.research.google.com/">Google Colab</a> (and <a href="https://colab.research.google.com/signup">its PRO version</a> to run longer trainings).</p>
+<p>One day, I stumbled upon <a href="https://arxiv.org/abs/2005.12592">this paper</a> where it used transformer to do grammar corrections via tagging. The paper made me think of this accent marking problem that I’d done before and I realized I could also formulate this problem as a tagging (token classification) problem as well.</p>
+<p>Luckily, for this problem, the training data necessary for this problem need no manual annotation: the labels are already in the natural texts. It makes for a perfect learning toy.</p>
+<p>The pre-trained Vietnamese model I used was the <a href="https://huggingface.co/xlm-roberta-large">XLM-Roberta Large</a> [2] and the training data used for finetuning were articles’ titles from <a href="https://github.com/binhvq/news-corpus">Binhvq News corpus</a> .</p>
+<p>Notes:</p>
+<p><span id="fn1"></span>[1] I just realized that this remark overlooked the fact that this transformer model was finetuned from XLM-Roberta Large, which had been pretrained on billions of words. The HMM model wasn’t pretrained.</p>
+<p><span id="fn2"></span>[2] In addition to the multilingual Roberta model, there’s another good model pretrained on only Vietnamese text: <a href="https://huggingface.co/vinai/phobert-large">PhoBERT</a>. The main reason I preferred the XLM model over this was due to PhoBERT’s tokenization scheme. For this problem of inserting accent marks, treating the phrase “sinh viên” (student) as 2 separate tokens is more suitable than treating it as a single token. Subsequently, the result on XLM model was also very good, so I didn’t experiment with finetuning PhoBERT.</p>
 
 
+</section>
+</section>
 
  ]]></description>
   <category>vietnamese accent marks</category>

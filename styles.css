@@ -64,3 +64,22 @@
   margin-right: 0.5rem;
   display: inline-block;
 }
+
+/* White background everywhere, with dark text */
+body {
+  color: #1a1a1a;
+}
+
+#quarto-header .navbar,
+.quarto-title-banner {
+  background: #ffffff;
+}
+
+.quarto-title-banner {
+  color: #1a1a1a;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.quarto-title-banner .quarto-title .title {
+  color: #1a1a1a;
+}

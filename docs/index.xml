@@ -1186,6 +1186,116 @@ The multi-task training now becomes the pre-training step, with the following ex
   <pubDate>Tue, 29 Mar 2022 04:00:00 GMT</pubDate>
 </item>
 <item>
+  <title>A beginner’s guide to learning Transformers and finetuning small models</title>
+  <dc:creator>Hung Hoang</dc:creator>
+  <link>https://peterhungh3.github.io/posts/learning-transformers-finetuning-guide/index.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<p><em>Written in 2022, this guide focuses on the Transformer architecture and finetuning small models such as BERT. It doesn’t cover later LLMs such as ChatGPT.</em></p>
+<p>I recently started learning deep learning, the direction AI has taken over the past decade. I come from many years of working in IT, and I’ve been learning on my own while building AI projects for language learning.</p>
+<p>This post is the path I’d suggest to developers who want to start with AI: what to learn, in what order, and what can be skipped.</p>
+<p>I assume you can already program. If Python isn’t your language, you can start with the theory and pick up <a href="https://docs.python.org/3/tutorial/">Python</a> when you get to the applied part.</p>
+<p>Most of this post is about the core concepts and theory, which I think are important if you want to go further in AI. If you only want to use the models, jump to Using Transformers in your software.</p>
+<section id="start-with-the-deep-learning-basics" class="level2">
+<h2 class="anchored" data-anchor-id="start-with-the-deep-learning-basics">Start with the deep learning basics</h2>
+<p>I’d start with the <a href="https://www.coursera.org/specializations/deep-learning">Deep Learning Specialization</a> on Coursera, taught by Andrew Ng. I found it very easy to follow. It has 5 courses:</p>
+<ol type="1">
+<li><strong>Neural Networks and Deep Learning</strong>: starts from zero, with no prior knowledge of neural networks needed.</li>
+<li><strong>Improving Deep Neural Networks</strong>: goes into the details of the parameters and the algorithms for finding their optimal values.</li>
+<li><strong>Structuring Machine Learning Projects</strong>: how to organize projects.</li>
+<li><strong>Convolutional Neural Networks</strong>: a type of network often used for images.</li>
+<li><strong>Sequence Models</strong>: models for text, such as RNNs.</li>
+</ol>
+<p>For NLP, take courses 1, 2 and 5. Course 4 can wait until you need it, and course 3 is quite simple, so you can leave it for last.</p>
+<p>Spend the most time on course 1. It lays the most important foundation: how parameters are stored in matrices, and how gradient descent is used to find their optimal values.</p>
+<p>You can take the courses for free by auditing them: on each course’s page, click “Enroll for free”, then “Audit” at the bottom of the pop-up. You can watch the videos but can’t submit the assignments.</p>
+<p>In my experience, you <em>don’t need</em> to learn or review the earlier machine learning algorithms first (decision trees, SVMs, …). Deep learning is quite different, and they aren’t essential for learning it.</p>
+<p>By the end of course 5, you’ll know about RNNs and additive attention. It’s all theory at this point, but it’s the theory you need for the next step.</p>
+</section>
+<section id="learn-the-transformer-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="learn-the-transformer-architecture">Learn the Transformer architecture</h2>
+<p>Transformers came out in 2017 and, as of January 2022, are still the best architecture for NLP.</p>
+<p>This is also a good time to switch from videos to research papers. Videos are a quick way to build the foundation. But for the latest work, I find the papers themselves the easiest to understand, since they’re written by the authors.</p>
+<p>These are the key papers I’d read, at a minimum and in this order:</p>
+<ol type="1">
+<li><a href="https://arxiv.org/abs/1409.3215">Sequence to Sequence Learning with Neural Networks (2014)</a>
+<ul>
+<li>Introduces the “sequence to sequence” concept and applies it to machine translation (MT), which is also the task used in the Transformer paper.</li>
+<li>It uses an RNN, not a Transformer, but reading it makes the next paper easier to understand.</li>
+</ul></li>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need (2017)</a>
+<ul>
+<li>The paper that introduced the Transformer architecture, a big step forward for NLP and AI.</li>
+</ul></li>
+<li><a href="https://arxiv.org/abs/1810.04805">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (2018)</a>
+<ul>
+<li>Combines the Transformer architecture with transfer learning.</li>
+<li>It established the value of transfer learning in NLP by achieving the best results at the time.</li>
+</ul></li>
+</ol>
+<p>The Transformer paper (#2) isn’t easy when you’re new to the field, because it assumes a lot of background. Take as much time as you need with these papers, until you feel you’ve got the most important ideas.</p>
+<ul>
+<li>For the Transformer, the main ones are self-attention and how the inputs flow through the model. The paper mentions many other things that you can skip for now without hurting your understanding of the architecture.</li>
+<li>When you get stuck, look up other explanations of it. There are plenty.</li>
+</ul>
+<p>Don’t rush this step. It’s the most important foundation, and everything after it is much easier.</p>
+</section>
+<section id="using-transformers" class="level2">
+<h2 class="anchored" data-anchor-id="using-transformers">Using Transformers in your software</h2>
+<p>The HuggingFace team has built the <a href="https://huggingface.co/docs/transformers/index">Transformers library</a>, which makes this part a lot easier. Start with the “Get started” section of its docs, then take <a href="https://huggingface.co/course/chapter1/1">their course</a>. After these two, you can already use pretrained models in your own applications.</p>
+<p>The models can run on CPUs, but quite slowly. They do a lot of matrix computation, which is much faster on GPUs. <a href="https://colab.research.google.com/">Google Colab</a> gives you a free GPU in a hosted Jupyter notebook, with nothing to set up. You’ll likely want a GPU too when you deploy a model to a real application.</p>
+<section id="finetuning-a-model" class="level3">
+<h3 class="anchored" data-anchor-id="finetuning-a-model">Finetuning a model</h3>
+<p>Once you can use pretrained models, the next step is to finetune one for a task of your own.</p>
+<p>The quickest way to try it is to finetune BERT for a task such as POS tagging or NER. The HuggingFace course above shows you how.</p>
+<p>After that, finetune a model for a project of your own. The finetuning flow stays the same, but a new problem takes you through the steps before and after it: modelling the problem, building the dataset, preprocessing the data, …</p>
+<p>As an example, here’s <a href="../../posts/vietnamese-accent-finetuned-roberta/index.html#how-the-model-was-built">how I built a model that inserts Vietnamese accent marks</a>.</p>
+<p>HuggingFace’s <a href="https://github.com/huggingface/transformers/tree/main/examples">example scripts</a> are a useful reference while you’re finetuning, and especially their <a href="https://huggingface.co/docs/transformers/notebooks">Colab notebooks</a>.</p>
+</section>
+</section>
+<section id="after-bert" class="level2">
+<h2 class="anchored" data-anchor-id="after-bert">After BERT</h2>
+<p>The original Transformer has an encoder and a decoder. BERT is a pretrained encoder, with no decoder.</p>
+<p>From here, you may want to look into pretrained decoders (such as GPT), pretrained encoder-decoders (such as BART), and what each is used for. You’ll learn when an encoder is enough, when a decoder is enough and when you need both. It will also deepen your understanding of the Transformer architecture.</p>
+<p>Another model I really like is T5 (Google, 2020). I’ve summarized some of its main points in <a href="../../posts/t5-ablation-studies/index.html">Lessons from the T5 ablation studies</a>.</p>
+</section>
+<section id="how-long-does-it-take" class="level2">
+<h2 class="anchored" data-anchor-id="how-long-does-it-take">How long does it take?</h2>
+<p>If you go through the theory as described above, expect about 1 year at around 10 hours per week. That’s for a developer with some experience and a solid computer science foundation. Without that foundation, plan for more time.</p>
+</section>
+<section id="more-resources" class="level2">
+<h2 class="anchored" data-anchor-id="more-resources">More resources</h2>
+<p><strong>Machine learning in Python</strong></p>
+<ul>
+<li><a href="https://www.amazon.ca/dp/1801819319">Machine Learning with PyTorch and Scikit-Learn</a>, recommended by Van Hoang. I haven’t read this book, but I’ve read some of the author’s articles and found them very clear.
+<ul>
+<li>There’s also a version for TensorFlow, but I think PyTorch is easier if you’re just starting out.</li>
+</ul></li>
+</ul>
+<p><strong>Deep learning</strong></p>
+<ul>
+<li><a href="https://course.fast.ai/">Fast.ai</a>: a very detailed course that covers many topics. I’ve taken this one myself.</li>
+<li>Two courses recommended by <a href="https://duyvuleo.github.io/">Duy Vu</a>:
+<ul>
+<li><a href="https://www.phontron.com/class/nn4nlp2021/">CMU Neural Nets for NLP (2021)</a></li>
+<li><a href="https://web.stanford.edu/class/cs224n/">Stanford CS224n: NLP with Deep Learning</a></li>
+</ul></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>deep learning</category>
+  <category>transformer</category>
+  <category>finetuning</category>
+  <guid>https://peterhungh3.github.io/posts/learning-transformers-finetuning-guide/index.html</guid>
+  <pubDate>Wed, 05 Jan 2022 05:00:00 GMT</pubDate>
+</item>
+<item>
   <title>A few notes on Items Response Theory (IRT) and Computerized adaptive testing</title>
   <dc:creator>Hung Hoang</dc:creator>
   <link>https://peterhungh3.github.io/posts/item-response-theory-adaptive-testing/index.html</link>
